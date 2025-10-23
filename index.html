@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player - Isra Walfitrah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image: url('/download.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(26, 0, 26, 0.7) 0%, rgba(51, 0, 51, 0.8) 50%, rgba(102, 0, 102, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background-color: rgba(26, 0, 26, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(179, 0, 89, 0.3);
+            border: 1px solid #b30059;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            padding: 25px;
+            text-align: center;
+            background: rgba(179, 0, 89, 0.1);
+            border-bottom: 1px solid #b30059;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #ff66b2;
+        }
+
+        .header p {
+            color: #d9b3d9;
+            font-size: 14px;
+        }
+
+        .album-art {
+            width: 250px;
+            height: 250px;
+            margin: 30px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #b30059;
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .song-info {
+            text-align: center;
+            padding: 0 25px;
+        }
+
+        .song-info h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .song-info p {
+            color: #ff66b2;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .progress-area {
+            padding: 0 25px;
+            margin-bottom: 25px;
+        }
+
+        .visualizer-container {
+            height: 80px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 15px 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .bar {
+            width: 5px;
+            background: #ff66b2;
+            border-radius: 4px;
+            transition: height 0.08s ease;
+            min-height: 6px;
+            flex: 1;
+            box-shadow: 0 0 8px rgba(255, 102, 178, 0.3);
+        }
+        
+        .progress-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(255, 102, 178, 0.2);
+            pointer-events: none;
+            border-radius: 10px;
+        }
+        
+        .seek-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .visualizer-container:hover .seek-preview {
+            opacity: 1;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #d9b3d9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 25px 30px;
+            gap: 25px;
+        }
+
+        .controls i {
+            font-size: 24px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .controls i:hover {
+            color: #ff66b2;
+        }
+
+        .controls .play-pause {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ff66b2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(255, 102, 178, 0.5);
+        }
+
+        .controls .play-pause i {
+            font-size: 26px;
+            color: #1a001a;
+        }
+
+        .volume-control {
+            padding: 0 25px 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .volume-progress {
+            height: 100%;
+            width: 80%;
+            background: #ff66b2;
+            border-radius: 10px;
+        }
+
+        .footer {
+            padding: 15px 25px;
+            text-align: center;
+            background: rgba(26, 0, 26, 0.5);
+            border-top: 1px solid #330033;
+            font-size: 14px;
+            color: #d9b3d9;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .album-art {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Isra Walfitrah</h1>
+            <p>COLLECTOR OF BANGER SONGS</p>
+        </div>
+        
+        <div class="album-art">
+            <img src="/princess.jpg" alt="Princess Bubblegum - ilyTOMMY">
+        </div>
+        
+        <div class="song-info">
+            <h2>Princess Bubblegum</h2>
+            <p>ilyTOMMY</p>
+            <p>0:33 that's a banger</p>
+        </div>
+        
+        <audio id="audioPlayer" controls style="display: none;">
+            <source src="/Princess Bubblegum.mp3" type="audio/mpeg">
+            Browser Anda tidak mendukung elemen audio.
+        </audio>
+        
+        <div class="progress-area">
+            <div class="visualizer-container" id="visualizer">
+                <div class="progress-indicator"></div>
+                <div class="seek-preview"></div>
+            </div>
+            <div class="timer">
+                <span class="current">0:00</span>
+                <span class="duration">2:45</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <i class="fas fa-backward-step"></i>
+            <div class="play-pause">
+                <i class="fas fa-play"></i>
+            </div>
+            <i class="fas fa-forward-step"></i>
+        </div>
+        
+        <div class="volume-control">
+            <i class="fas fa-volume-up"></i>
+            <div class="volume-slider">
+                <div class="volume-progress"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Web Tester Bruhh &copy; 2025</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audioPlayer = document.getElementById('audioPlayer');
+            const playPauseBtn = document.querySelector('.play-pause');
+            const playPauseIcon = playPauseBtn.querySelector('i');
+            const currentTimeEl = document.querySelector('.current');
+            const durationEl = document.querySelector('.duration');
+            const volumeSlider = document.querySelector('.volume-slider');
+            const volumeProgress = document.querySelector('.volume-progress');
+            const visualizerContainer = document.getElementById('visualizer');
+            const progressIndicator = document.querySelector('.progress-indicator');
+            const seekPreview = document.querySelector('.seek-preview');
+            
+            let isPlaying = false;
+            let audioContext;
+            let analyser;
+            let dataArray;
+            let bufferLength;
+            let source;
+            let animationId;
+            let isSeeking = false;
+            
+            // Buat bars untuk visualizer
+            const numBars = 80;
+            for (let i = 0; i < numBars; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                visualizerContainer.appendChild(bar);
+            }
+            const bars = document.querySelectorAll('.bar');
+            
+            function initAudioContext() {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    analyser.fftSize = 1024;
+                    analyser.smoothingTimeConstant = 0.6;
+                    analyser.minDecibels = -90;
+                    analyser.maxDecibels = -10;
+                    bufferLength = analyser.frequencyBinCount;
+                    dataArray = new Uint8Array(bufferLength);
+                    
+                    source = audioContext.createMediaElementSource(audioPlayer);
+                    source.connect(analyser);
+                    analyser.connect(audioContext.destination);
+                }
+            }
+            
+            function visualize() {
+                if (!isPlaying) {
+                    cancelAnimationFrame(animationId);
+                    return;
+                }
+                
+                analyser.getByteFrequencyData(dataArray);
+                
+                // Update bars dengan mapping frekuensi yang lebih akurat dan amplifikasi
+                for (let i = 0; i < bars.length; i++) {
+                    // Gunakan skala logaritmik untuk mapping frekuensi yang lebih natural
+                    const freqIndex = Math.pow(i / bars.length, 1.2) * bufferLength;
+                    const value = dataArray[Math.floor(freqIndex)];
+                    
+                    // Amplifikasi dan normalisasi nilai untuk lebih kentara
+                    let percent = value / 255;
+                    
+                    // Boost untuk frekuensi yang berbeda
+                    if (i < bars.length / 3) {
+                        // Bass boost
+                        percent = Math.pow(percent, 0.7) * 1.4;
+                    } else if (i < bars.length * 2 / 3) {
+                        // Mid boost
+                        percent = Math.pow(percent, 0.75) * 1.3;
+                    } else {
+                        // Treble boost
+                        percent = Math.pow(percent, 0.8) * 1.2;
+                    }
+                    
+                    percent = Math.min(1, percent);
+                    const height = Math.max(6, percent * 100);
+                    bars[i].style.height = height + 'px';
+                    
+                    // Warna dan glow berdasarkan frekuensi dan intensitas
+                    let color, shadow;
+                    if (i < bars.length / 3) {
+                        // Bass (rendah) - merah muda gelap dengan glow kuat
+                        const intensity = 0.5 + percent * 0.5;
+                        color = `rgba(255, 51, 153, ${intensity})`;
+                        shadow = percent > 0.5 ? `0 0 ${12 + percent * 8}px rgba(255, 51, 153, ${percent * 0.8})` : '0 0 8px rgba(255, 102, 178, 0.3)';
+                    } else if (i < bars.length * 2 / 3) {
+                        // Mid - pink standar dengan glow medium
+                        const intensity = 0.6 + percent * 0.4;
+                        color = `rgba(255, 102, 178, ${intensity})`;
+                        shadow = percent > 0.5 ? `0 0 ${10 + percent * 6}px rgba(255, 102, 178, ${percent * 0.7})` : '0 0 8px rgba(255, 102, 178, 0.3)';
+                    } else {
+                        // Treble (tinggi) - pink terang dengan glow soft
+                        const intensity = 0.7 + percent * 0.3;
+                        color = `rgba(255, 153, 204, ${intensity})`;
+                        shadow = percent > 0.5 ? `0 0 ${8 + percent * 4}px rgba(255, 153, 204, ${percent * 0.6})` : '0 0 8px rgba(255, 102, 178, 0.3)';
+                    }
+                    
+                    bars[i].style.background = color;
+                    bars[i].style.boxShadow = shadow;
+                }
+                
+                animationId = requestAnimationFrame(visualize);
+            }
+            
+            function formatTime(seconds) {
+                let min = Math.floor(seconds / 60);
+                let sec = Math.floor(seconds % 60);
+                return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+            }
+            
+            function updateProgress() {
+                if (!isSeeking && audioPlayer.duration) {
+                    const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                    progressIndicator.style.width = progress + '%';
+                }
+            }
+            
+            function updateTime() {
+                const currentTime = audioPlayer.currentTime;
+                const duration = audioPlayer.duration;
+                
+                if (!isNaN(duration)) {
+                    currentTimeEl.textContent = formatTime(currentTime);
+                    durationEl.textContent = formatTime(duration);
+                }
+            }
+            
+            // Hover untuk preview seek position
+            visualizerContainer.addEventListener('mousemove', function(e) {
+                if (audioPlayer.duration) {
+                    const rect = this.getBoundingClientRect();
+                    const mouseX = e.clientX - rect.left;
+                    const percent = (mouseX / rect.width) * 100;
+                    seekPreview.style.width = Math.max(0, Math.min(100, percent)) + '%';
+                }
+            });
+            
+            visualizerContainer.addEventListener('mouseleave', function() {
+                seekPreview.style.width = '0%';
+            });
+            
+            // Seek dengan drag
+            let isDragging = false;
+            
+            visualizerContainer.addEventListener('mousedown', function(e) {
+                if (audioPlayer.duration) {
+                    isDragging = true;
+                    isSeeking = true;
+                    updateSeek(e);
+                }
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    updateSeek(e);
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    isSeeking = false;
+                }
+            });
+            
+            function updateSeek(e) {
+                const rect = visualizerContainer.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const percent = Math.max(0, Math.min(1, mouseX / rect.width));
+                
+                audioPlayer.currentTime = percent * audioPlayer.duration;
+                progressIndicator.style.width = (percent * 100) + '%';
+                updateTime();
+            }
+            
+            // Update progress bar secara continuous
+            function continuousUpdate() {
+                updateProgress();
+                updateTime();
+                requestAnimationFrame(continuousUpdate);
+            }
+            continuousUpdate();
+            
+            playPauseBtn.addEventListener('click', function() {
+                if (!audioContext) {
+                    initAudioContext();
+                }
+                
+                if (isPlaying) {
+                    audioPlayer.pause();
+                    playPauseIcon.classList.remove('fa-pause');
+                    playPauseIcon.classList.add('fa-play');
+                    isPlaying = false;
+                    // Reset bars saat pause
+                    bars.forEach(bar => {
+                        bar.style.height = '6px';
+                        bar.style.background = '#ff66b2';
+                        bar.style.boxShadow = '0 0 8px rgba(255, 102, 178, 0.3)';
+                    });
+                } else {
+                    audioPlayer.play();
+                    playPauseIcon.classList.remove('fa-play');
+                    playPauseIcon.classList.add('fa-pause');
+                    isPlaying = true;
+                    visualize();
+                }
+            });
+            
+            volumeSlider.addEventListener('click', function(e) {
+                const volumeWidth = this.clientWidth;
+                const clickedOffsetX = e.offsetX;
+                const volumePercent = (clickedOffsetX / volumeWidth);
+                
+                volumeProgress.style.width = `${volumePercent * 100}%`;
+                audioPlayer.volume = volumePercent;
+            });
+            
+            audioPlayer.addEventListener('ended', function() {
+                isPlaying = false;
+                playPauseIcon.classList.remove('fa-pause');
+                playPauseIcon.classList.add('fa-play');
+                progressIndicator.style.width = '0%';
+                audioPlayer.currentTime = 0;
+                
+                // Reset bars
+                bars.forEach(bar => {
+                    bar.style.height = '6px';
+                    bar.style.background = '#ff66b2';
+                    bar.style.boxShadow = '0 0 8px rgba(255, 102, 178, 0.3)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
